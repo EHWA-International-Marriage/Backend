@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.Map;
+import java.util.UUID;
 
 import jakarta.servlet.http.Cookie;
 
@@ -61,6 +62,9 @@ class SessionControllerTest {
     @Autowired
     PasswordEncoder passwordEncoder;
 
+    // 로그인 실패 횟수가 테스트끼리 섞이지 않게 한다
+    private final String ip = UUID.randomUUID().toString();
+
     private User user;
 
     @BeforeEach
@@ -102,6 +106,20 @@ class SessionControllerTest {
 
         UserFixture.changeStatus(user, UserStatus.WITHDRAWN);
         expectLoginFailed(login(LOGIN_ID, PASSWORD));
+    }
+
+    @Test
+    @DisplayName("5번 연속 실패하면 맞는 비밀번호도 429, 성공하면 횟수를 초기화한다")
+    void loginLimit() throws Exception {
+        for (int i = 0; i < 4; i++) {
+            expectLoginFailed(login(LOGIN_ID, "wrong"));
+        }
+        login(LOGIN_ID, PASSWORD).andExpect(status().isOk());
+
+        for (int i = 0; i < 5; i++) {
+            expectLoginFailed(login(LOGIN_ID.toUpperCase(), "wrong"));
+        }
+        login(LOGIN_ID, PASSWORD).andExpect(status().isTooManyRequests());
     }
 
     @Test
@@ -156,6 +174,10 @@ class SessionControllerTest {
         return mockMvc
                 .perform(
                         post("/sessions")
+                                .with(request -> {
+                                    request.setRemoteAddr(ip);
+                                    return request;
+                                })
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(
                                         jsonMapper.writeValueAsString(Map.of("loginId", loginId, "password", password))

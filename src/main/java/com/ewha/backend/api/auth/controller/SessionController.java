@@ -35,8 +35,12 @@ public class SessionController {
 
     // 로그인
     @PostMapping
-    public ResponseEntity<CommonResult> login(@RequestBody @Valid LoginReq req, HttpServletResponse response) {
-        authCookieManager.addTokens(response, authService.login(req));
+    public ResponseEntity<CommonResult> login(
+            @RequestBody @Valid LoginReq req,
+            HttpServletRequest request,
+            HttpServletResponse response
+    ) {
+        authCookieManager.addTokens(response, authService.login(req, request.getRemoteAddr()));
         return ApiResponse.ok();
     }
 

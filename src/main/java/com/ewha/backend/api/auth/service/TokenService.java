@@ -2,9 +2,11 @@ package com.ewha.backend.api.auth.service;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.data.redis.core.ZSetOperations.TypedTuple;
 import org.springframework.stereotype.Service;
 
 import com.ewha.backend._core.exception.ApiException;
@@ -15,6 +17,7 @@ import com.ewha.backend.api.auth.dto.TokenPair;
 import com.ewha.backend.entity.auth.exception.InvalidTokenException;
 import com.ewha.backend.entity.auth.repository.AccessTokenBlacklistRepository;
 import com.ewha.backend.entity.auth.repository.RefreshTokenRepository;
+import com.ewha.backend.entity.auth.repository.UserTokenRepository;
 import com.ewha.backend.entity.user.Role;
 import com.ewha.backend.entity.user.User;
 import com.ewha.backend.entity.user.repository.UserRepository;
@@ -29,6 +32,7 @@ public class TokenService {
     private final JwtProvider                    jwtProvider;
     private final RefreshTokenRepository         refreshTokenRepository;
     private final AccessTokenBlacklistRepository blacklistRepository;
+    private final UserTokenRepository            userTokenRepository;
     private final UserRepository                 userRepository;
     private final Clock                          clock;
 
@@ -36,6 +40,15 @@ public class TokenService {
         IssuedToken accessToken = jwtProvider.createAccessToken(userId, role);
         IssuedToken refreshToken = jwtProvider.createRefreshToken(userId);
         refreshTokenRepository.save(refreshToken.jti(), userId, jwtProvider.getRefreshExpiration());
+        userTokenRepository
+                .save(
+                        userId,
+                        accessToken.jti(),
+                        accessToken.expiresAt(),
+                        refreshToken.jti(),
+                        refreshToken.expiresAt(),
+                        clock.instant()
+                );
         return new TokenPair(accessToken, refreshToken);
     }
 
@@ -72,5 +85,22 @@ public class TokenService {
                 // 만료·위조된 refresh 토큰은 Redis에도 없거나 곧 사라진다
             }
         }
+    }
+
+    /**
+     * 모든 기기에서 로그아웃시킨다. 비밀번호 변경·탈퇴·이용 정지 때 호출한다.
+     */
+    public void revokeAll(long userId) {
+        Instant now = clock.instant();
+        for (TypedTuple<String> token : userTokenRepository.findAll(userId)) {
+            String jti = token.getValue().substring(UserTokenRepository.ACCESS_PREFIX.length());
+            if (token.getValue().startsWith(UserTokenRepository.REFRESH_PREFIX)) {
+                refreshTokenRepository.delete(jti);
+            } else {
+                Instant expiresAt = Instant.ofEpochMilli(token.getScore().longValue());
+                blacklistRepository.add(jti, Duration.between(now, expiresAt));
+            }
+        }
+        userTokenRepository.deleteAll(userId);
     }
 }

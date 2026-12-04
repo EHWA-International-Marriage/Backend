@@ -91,6 +91,37 @@ public class User extends BaseTimeEntity {
         return new User(loginId, password, name, phone, phoneHash, email, country);
     }
 
+    public void updateProfile(String name, String phone, String phoneHash, String email, Country country) {
+        this.name = name;
+        this.phone = phone;
+        this.phoneHash = phoneHash;
+        this.email = email;
+        this.country = country;
+    }
+
+    /**
+     * @param password 해시된 비밀번호
+     */
+    public void changePassword(String password) {
+        this.password = password;
+    }
+
+    /**
+     * 탈퇴하면 개인정보를 바로 지운다. 작성한 글과의 연결을 위해 행은 남긴다.
+     */
+    public void withdraw(Instant now) {
+        String anonymous = "withdrawn-" + getId(); // 아이디에 쓸 수 없는 문자(-)를 넣어 다른 회원과 겹치지 않게 한다
+        this.loginId = anonymous;
+        this.phoneHash = anonymous;
+        this.name = "탈퇴한 회원";
+        this.password = "";
+        this.phone = "";
+        this.email = "";
+        this.country = Country.UNDECIDED;
+        this.status = UserStatus.WITHDRAWN;
+        this.withdrawnAt = now;
+    }
+
     public boolean isActive() {
         return status == UserStatus.ACTIVE;
     }
