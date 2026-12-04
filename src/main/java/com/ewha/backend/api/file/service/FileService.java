@@ -5,6 +5,7 @@ import java.text.Normalizer;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -22,6 +23,7 @@ import com.ewha.backend._core.infrastructure.storage.FileStorage;
 import com.ewha.backend._core.infrastructure.storage.ImageConverter;
 import com.ewha.backend.api.auth.dto.JwtAuthentication;
 import com.ewha.backend.api.file.dto.response.FileRes;
+import com.ewha.backend.entity.board.Board;
 import com.ewha.backend.entity.file.FileType;
 import com.ewha.backend.entity.file.StoredFile;
 import com.ewha.backend.entity.file.exception.NotFoundFileException;
@@ -101,29 +103,51 @@ public class FileService {
                 );
     }
 
-    /**
-     * 글의 사진을 fileIds 순서대로 바꾼다. 목록에서 빠진 사진은 삭제한다.
-     */
+    public List<FileRes> getBoardFiles(long boardId) {
+        return storedFileRepository.findAllByBoardIdOrderBySortOrder(boardId).stream().map(this::toRes).toList();
+    }
+
     @Transactional
     public void replaceShowcaseFiles(Showcase showcase, List<Long> fileIds) {
-        List<StoredFile> current = storedFileRepository.findAllByShowcaseIdOrderBySortOrder(showcase.getId());
+        List<StoredFile> files = replace(
+                storedFileRepository.findAllByShowcaseIdOrderBySortOrder(showcase.getId()),
+                fileIds
+        );
+        if (!files.stream().allMatch(StoredFile::isImage)) {
+            throw new BadRequestException("사진만 첨부할 수 있습니다.");
+        }
+        for (int i = 0; i < files.size(); i++) {
+            files.get(i).attachTo(showcase, i);
+        }
+    }
+
+    @Transactional
+    public void replaceBoardFiles(Board board, List<Long> fileIds) {
+        List<StoredFile> files = replace(
+                storedFileRepository.findAllByBoardIdOrderBySortOrder(board.getId()),
+                fileIds
+        );
+        for (int i = 0; i < files.size(); i++) {
+            files.get(i).attachTo(board, i);
+        }
+    }
+
+    /**
+     * 첨부할 파일을 fileIds 순서대로 돌려준다. 목록에서 빠진 기존 파일은 삭제하고, 다른 글의 파일은 쓸 수 없다.
+     */
+    private List<StoredFile> replace(List<StoredFile> current, List<Long> fileIds) {
         current.stream().filter(file -> !fileIds.contains(file.getId())).forEach(this::delete);
 
         Map<Long, StoredFile> files = storedFileRepository
                 .findAllById(fileIds)
                 .stream()
+                .filter(file -> !file.isAttached() || current.contains(file))
                 .collect(Collectors.toMap(StoredFile::getId, file -> file));
-        int sortOrder = 0;
-        for (Long fileId : fileIds.stream().distinct().toList()) {
-            StoredFile file = files.get(fileId);
-            if (file == null || (file.isAttached() && !current.contains(file))) {
-                throw new NotFoundFileException();
-            }
-            if (!file.isImage()) {
-                throw new BadRequestException("사진만 첨부할 수 있습니다.");
-            }
-            file.attachTo(showcase, sortOrder++);
-        }
+        return fileIds
+                .stream()
+                .distinct()
+                .map(id -> Optional.ofNullable(files.get(id)).orElseThrow(NotFoundFileException::new))
+                .toList();
     }
 
     // 저장이 취소되면 파일이 남아 있어야 하므로, 커밋된 뒤에 저장소에서 지운다

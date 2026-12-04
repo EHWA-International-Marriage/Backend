@@ -11,6 +11,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import com.ewha.backend.entity._common.BaseTimeEntity;
+import com.ewha.backend.entity.board.Board;
 import com.ewha.backend.entity.showcase.Showcase;
 import com.ewha.backend.entity.user.User;
 
@@ -23,6 +24,10 @@ public class StoredFile extends BaseTimeEntity {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "board_id")
+    private Board board;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "showcase_id")
@@ -56,13 +61,18 @@ public class StoredFile extends BaseTimeEntity {
         return new StoredFile(user, objectKey, originalName, contentType, size);
     }
 
+    public void attachTo(Board board, int sortOrder) {
+        this.board = board;
+        this.sortOrder = sortOrder;
+    }
+
     public void attachTo(Showcase showcase, int sortOrder) {
         this.showcase = showcase;
         this.sortOrder = sortOrder;
     }
 
     public boolean isAttached() {
-        return showcase != null;
+        return board != null || showcase != null;
     }
 
     public boolean isImage() {

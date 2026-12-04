@@ -10,6 +10,8 @@ import com.ewha.backend.entity.file.exception.NotFoundFileException;
 
 public interface StoredFileRepository extends JpaRepository<StoredFile, Long> {
 
+    List<StoredFile> findAllByBoardIdOrderBySortOrder(long boardId);
+
     List<StoredFile> findAllByShowcaseIdOrderBySortOrder(long showcaseId);
 
     List<StoredFile> findAllByShowcaseIdInAndSortOrder(Collection<Long> showcaseIds, int sortOrder);

@@ -48,6 +48,11 @@ public class JwtAuthentication extends AbstractAuthenticationToken {
         return Optional.empty();
     }
 
+    public static boolean isAdmin() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication instanceof JwtAuthentication jwtAuthentication && jwtAuthentication.role == Role.ADMIN;
+    }
+
     public Role getRole() {
         return role;
     }

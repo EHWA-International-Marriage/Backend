@@ -38,4 +38,15 @@ public class HtmlSanitizer {
         }
         return document.body().html();
     }
+
+    /**
+     * 회원이 쓴 본문. 글자 꾸미기와 링크만 허용하고, 링크는 검색엔진이 따라가지 않게 한다.
+     */
+    public String sanitizeMember(String html) {
+        return Jsoup.clean(html, "", Safelist.basic(), new Document.OutputSettings().prettyPrint(false));
+    }
+
+    public String toText(String html) {
+        return Jsoup.parseBodyFragment(html).text();
+    }
 }
