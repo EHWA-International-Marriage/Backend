@@ -122,6 +122,10 @@ public class User extends BaseTimeEntity {
         this.withdrawnAt = now;
     }
 
+    public void changeStatus(UserStatus status) {
+        this.status = status;
+    }
+
     public boolean isActive() {
         return status == UserStatus.ACTIVE;
     }
