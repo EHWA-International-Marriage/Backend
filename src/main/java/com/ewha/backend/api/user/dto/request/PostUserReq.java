@@ -26,7 +26,8 @@ public record PostUserReq(
                 max = 254, message = "254자 이하로 입력해주세요."
         ) String email,
         @NotNull(message = "관심 국가를 선택해주세요.") Country country,
-        @NotNull(message = "약관에 동의해주세요.") Set<TermsType> agreements
+        @NotNull(message = "약관에 동의해주세요.") Set<TermsType> agreements,
+        String turnstileToken
 ) {
 
     // 비밀번호·연락처가 로그에 찍히지 않게 한다

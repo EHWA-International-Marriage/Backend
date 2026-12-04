@@ -1,5 +1,6 @@
 package com.ewha.backend.api.user.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
@@ -37,8 +38,11 @@ public class UserController {
 
     // 회원가입
     @PostMapping("/users")
-    public ResponseEntity<SingleResult<CreateRes>> createUser(@RequestBody @Valid PostUserReq req) {
-        return ApiResponse.create(userService.createUser(req));
+    public ResponseEntity<SingleResult<CreateRes>> createUser(
+            @RequestBody @Valid PostUserReq req,
+            HttpServletRequest request
+    ) {
+        return ApiResponse.create(userService.createUser(req, request.getRemoteAddr()));
     }
 
     // 아이디 중복 확인

@@ -25,7 +25,7 @@
 
 | 메서드 | 경로 | 설명 | 요청 |
 |---|---|---|---|
-| POST | `/users` | 회원가입 | `loginId`, `password`, `passwordConfirm`, `name`, `phone`, `email`, `country`, `agreements[]` |
+| POST | `/users` | 회원가입 | `loginId`, `password`, `passwordConfirm`, `name`, `phone`, `email`, `country`, `agreements[]`, `turnstileToken` |
 | GET | `/users/login-id-availability` | 아이디 중복 확인 | `?loginId=` |
 | POST | `/login-id-reminders` | 아이디 찾기 (이메일 발송) | `name`, `phone` |
 | POST | `/password-resets` | 비밀번호 재설정 메일 요청 | `loginId`, `email` |

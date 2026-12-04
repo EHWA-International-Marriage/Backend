@@ -18,6 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import jakarta.persistence.EntityManager;
 import jakarta.servlet.http.Cookie;
@@ -66,6 +67,9 @@ class UserControllerTest {
     private static final String LOGIN_ID = "new_user1";
     private static final String PHONE    = "010-1234-5678";
 
+    // 요청 횟수 제한이 테스트끼리 섞이지 않게 한다
+    private final String ip = UUID.randomUUID().toString();
+
     @Autowired
     MockMvc mockMvc;
 
@@ -105,7 +109,8 @@ class UserControllerTest {
                                         fieldWithPath("email").description("이메일"),
                                         fieldWithPath("country").description("관심 국가"),
                                         fieldWithPath("agreements")
-                                                .description("동의한 약관: SERVICE(필수), PRIVACY(필수), MARRIAGE_STANDARD(선택)")
+                                                .description("동의한 약관: SERVICE(필수), PRIVACY(필수), MARRIAGE_STANDARD(선택)"),
+                                        fieldWithPath("turnstileToken").description("Turnstile 토큰")
                                 ),
                                 ApiDocumentUtils.dataFields(fieldWithPath("id").description("회원 ID"))
                         )
@@ -129,6 +134,16 @@ class UserControllerTest {
                 .filteredOn(TermsAgreement::isAgreed)
                 .extracting(TermsAgreement::getType)
                 .containsExactlyInAnyOrder(TermsType.SERVICE, TermsType.PRIVACY);
+    }
+
+    @Test
+    @DisplayName("한 시간에 10번 넘게 가입하면 429")
+    void createUserLimit() throws Exception {
+        signUp(Map.of()).andExpect(status().isCreated());
+        for (int i = 0; i < 9; i++) {
+            signUp(Map.of()).andExpect(status().isConflict());
+        }
+        signUp(Map.of()).andExpect(status().isTooManyRequests());
     }
 
     @Test
@@ -370,10 +385,15 @@ class UserControllerTest {
                                 List.of("SERVICE", "PRIVACY")
                         )
         );
+        body.put("turnstileToken", "token");
         body.putAll(overrides);
         return mockMvc
                 .perform(
                         post("/users")
+                                .with(request -> {
+                                    request.setRemoteAddr(ip);
+                                    return request;
+                                })
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(jsonMapper.writeValueAsString(body))
                 );

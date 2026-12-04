@@ -1,6 +1,7 @@
 package com.ewha.backend.api.user.service;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.Set;
@@ -14,7 +15,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.ewha.backend._core.exception.BadRequestException;
 import com.ewha.backend._core.exception.DuplicateException;
+import com.ewha.backend._core.infrastructure.client.TurnstileClient;
 import com.ewha.backend._core.infrastructure.converter.PhoneHasher;
+import com.ewha.backend._core.infrastructure.redis.RateLimiter;
 import com.ewha.backend.api.auth.dto.JwtAuthentication;
 import com.ewha.backend.api.auth.service.TokenService;
 import com.ewha.backend.api.user.dto.request.DeleteMeReq;
@@ -34,17 +37,24 @@ import com.ewha.backend.entity.user.repository.UserRepository;
 @Transactional(readOnly = true)
 public class UserService {
 
+    private static final int      MAX_SIGNUPS   = 10;
+    private static final Duration SIGNUP_WINDOW = Duration.ofHours(1);
+
     private final UserRepository           userRepository;
     private final TermsAgreementRepository termsAgreementRepository;
     private final PasswordEncoder          passwordEncoder;
     private final PhoneHasher              phoneHasher;
     private final TokenService             tokenService;
+    private final TurnstileClient          turnstileClient;
+    private final RateLimiter              rateLimiter;
     private final Clock                    clock;
 
     @Transactional
-    public long createUser(PostUserReq req) {
+    public long createUser(PostUserReq req, String ip) {
         validatePasswordConfirm(req.password(), req.passwordConfirm());
         validateRequiredTerms(req.agreements());
+        rateLimiter.acquire("signup:" + ip, MAX_SIGNUPS, SIGNUP_WINDOW);
+        turnstileClient.verify(req.turnstileToken());
 
         String phone = normalizePhone(req.phone());
         String phoneHash = phoneHasher.hash(phone);
