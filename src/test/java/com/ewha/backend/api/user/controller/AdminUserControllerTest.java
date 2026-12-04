@@ -19,7 +19,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.ewha.backend._core.infrastructure.converter.PhoneHasher;
-import com.ewha.backend.entity._common.Country;
 import com.ewha.backend.entity.user.Role;
 import com.ewha.backend.entity.user.User;
 import com.ewha.backend.support.ApiDocumentUtils;
@@ -41,7 +40,7 @@ class AdminUserControllerTest extends ControllerTest {
         admin = saveUser("user_admin", Role.ADMIN);
         token = login(admin);
         user = saveUser("target_user", Role.USER);
-        user.updateProfile("김철수", PHONE, phoneHasher.hash(PHONE), "kim@example.com", Country.VIETNAM);
+        user.updateProfile("김철수", PHONE, phoneHasher.hash(PHONE), "kim@example.com", "VN");
     }
 
     @Test
@@ -71,7 +70,7 @@ class AdminUserControllerTest extends ControllerTest {
                                                 fieldWithPath("loginId").description("아이디"),
                                                 fieldWithPath("name").description("이름"),
                                                 fieldWithPath("phone").description("가린 휴대폰 번호"),
-                                                fieldWithPath("country").description("관심 국가"),
+                                                fieldWithPath("nationality").description("국적 (ISO 두 글자 코드)"),
                                                 fieldWithPath("status").description("ACTIVE, SUSPENDED, WITHDRAWN"),
                                                 fieldWithPath("createdAt").description("가입 시각")
                                         )
@@ -96,7 +95,7 @@ class AdminUserControllerTest extends ControllerTest {
                                                 fieldWithPath("name").description("이름"),
                                                 fieldWithPath("phone").description("휴대폰 번호"),
                                                 fieldWithPath("email").description("이메일"),
-                                                fieldWithPath("country").description("관심 국가"),
+                                                fieldWithPath("nationality").description("국적 (ISO 두 글자 코드)"),
                                                 fieldWithPath("role").description("USER, ADMIN"),
                                                 fieldWithPath("status").description("ACTIVE, SUSPENDED, WITHDRAWN"),
                                                 fieldWithPath("createdAt").description("가입 시각")

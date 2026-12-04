@@ -29,7 +29,6 @@ import org.mockito.ArgumentCaptor;
 
 import com.ewha.backend._core.infrastructure.client.MailClient;
 import com.ewha.backend._core.infrastructure.converter.PhoneHasher;
-import com.ewha.backend.entity._common.Country;
 import com.ewha.backend.entity.user.Role;
 import com.ewha.backend.entity.user.User;
 import com.ewha.backend.support.ApiDocumentUtils;
@@ -54,7 +53,7 @@ class AccountRecoveryControllerTest extends ControllerTest {
     @BeforeEach
     void setUp() {
         user = saveUser("lost_user", Role.USER);
-        user.updateProfile("홍길동", PHONE, phoneHasher.hash(PHONE), EMAIL, Country.VIETNAM);
+        user.updateProfile("홍길동", PHONE, phoneHasher.hash(PHONE), EMAIL, "VN");
     }
 
     @Test

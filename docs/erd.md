@@ -23,7 +23,7 @@ erDiagram
         varchar(255) phone "AES 암호화"
         char(64) phone_hash UK "HMAC-SHA256, 중복 가입 확인용"
         varchar(500) email "AES 암호화"
-        varchar(20) country "관심 국가, 기본 UNDECIDED"
+        char(2) nationality "NULL, 국적 (ISO 두 글자 코드)"
         varchar(20) role "USER, ADMIN"
         varchar(20) status "ACTIVE, SUSPENDED, WITHDRAWN"
         datetime withdrawn_at "NULL"

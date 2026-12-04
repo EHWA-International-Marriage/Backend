@@ -22,7 +22,6 @@ import org.junit.jupiter.api.Test;
 import com.ewha.backend._core.exception.BadRequestException;
 import com.ewha.backend._core.infrastructure.client.TurnstileClient;
 import com.ewha.backend.api.user.dto.request.PostUserReq;
-import com.ewha.backend.entity._common.Country;
 import com.ewha.backend.entity.user.TermsType;
 import com.zaxxer.hikari.HikariDataSource;
 
@@ -55,7 +54,7 @@ class UserServiceTest {
                 "홍길동",
                 "01012345678",
                 "test@example.com",
-                Country.VIETNAM,
+                "VN",
                 Set.of(TermsType.SERVICE, TermsType.PRIVACY),
                 "token"
         );

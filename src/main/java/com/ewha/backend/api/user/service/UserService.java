@@ -74,7 +74,7 @@ public class UserService {
                                 phone,
                                 phoneHash,
                                 req.email(),
-                                req.country()
+                                req.nationality()
                         )
         );
         Instant now = clock.instant();
@@ -110,7 +110,7 @@ public class UserService {
                         phone,
                         phoneHash,
                         req.email() == null ? user.getEmail() : req.email(),
-                        req.country() == null ? user.getCountry() : req.country()
+                        req.nationality() == null ? user.getNationality() : req.nationality()
                 );
         save(user);
     }

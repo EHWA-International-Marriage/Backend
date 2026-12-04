@@ -4,7 +4,6 @@ import java.util.UUID;
 
 import org.springframework.test.util.ReflectionTestUtils;
 
-import com.ewha.backend.entity._common.Country;
 import com.ewha.backend.entity.user.Role;
 import com.ewha.backend.entity.user.User;
 import com.ewha.backend.entity.user.UserStatus;
@@ -24,7 +23,7 @@ public final class UserFixture {
                         "01000000000",
                         uniqueHash,
                         "test@example.com",
-                        Country.UZBEKISTAN
+                        "UZ"
                 );
     }
 

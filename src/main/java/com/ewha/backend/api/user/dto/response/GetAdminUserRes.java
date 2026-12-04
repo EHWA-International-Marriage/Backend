@@ -2,7 +2,6 @@ package com.ewha.backend.api.user.dto.response;
 
 import java.time.Instant;
 
-import com.ewha.backend.entity._common.Country;
 import com.ewha.backend.entity.user.Role;
 import com.ewha.backend.entity.user.User;
 import com.ewha.backend.entity.user.UserStatus;
@@ -16,7 +15,7 @@ public record GetAdminUserRes(
         String name,
         String phone,
         String email,
-        Country country,
+        String nationality,
         Role role,
         UserStatus status,
         Instant createdAt
@@ -29,7 +28,7 @@ public record GetAdminUserRes(
                 user.getName(),
                 user.getPhone(),
                 user.getEmail(),
-                user.getCountry(),
+                user.getNationality(),
                 user.getRole(),
                 user.getStatus(),
                 user.getCreatedAt()
