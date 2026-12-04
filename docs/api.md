@@ -29,13 +29,13 @@
 
 | 메서드 | 경로 | 설명 | 요청 |
 |---|---|---|---|
-| POST | `/users` | 회원가입 | `loginId`, `password`, `passwordConfirm`, `name`, `phone`, `email`, `country`, `agreements[]`, `turnstileToken` |
+| POST | `/users` | 회원가입 | `loginId`, `password`, `passwordConfirm`, `name`, `phone`, `email`, `nationality`, `agreements[]`, `turnstileToken` |
 | GET | `/users/login-id-availability` | 아이디 중복 확인 | `?loginId=` |
 | POST | `/login-id-reminders` | 아이디 찾기 (이메일 발송) | `name`, `phone` |
 | POST | `/password-resets` | 비밀번호 재설정 메일 요청 | `loginId`, `email` |
 | PATCH | `/password-resets` | 새 비밀번호 저장 | `token`, `password`, `passwordConfirm` |
 | GET | `/auth/me` | 내 정보 | |
-| PATCH | `/auth/me` | 내 정보 수정 | `name`, `phone`, `email`, `country` |
+| PATCH | `/auth/me` | 내 정보 수정 | `name`, `phone`, `email`, `nationality` |
 | PUT | `/auth/me/password` | 비밀번호 변경 | `currentPassword`, `password`, `passwordConfirm` |
 | DELETE | `/auth/me` | 탈퇴 | `password` |
 | GET | `/admin/users` | 회원 목록 | `?keyword=&status=` |

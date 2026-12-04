@@ -1,7 +1,6 @@
 package com.ewha.backend.api.user.dto.response;
 
 import com.ewha.backend._core.util.MaskingUtils;
-import com.ewha.backend.entity._common.Country;
 import com.ewha.backend.entity.user.Role;
 import com.ewha.backend.entity.user.User;
 
@@ -16,7 +15,7 @@ public record GetMeRes(
         String name,
         String phone,
         String email,
-        Country country,
+        String nationality,
         Role role,
         boolean otpEnabled
 ) {
@@ -28,7 +27,7 @@ public record GetMeRes(
                 user.getName(),
                 MaskingUtils.phone(user.getPhone()),
                 MaskingUtils.email(user.getEmail()),
-                user.getCountry(),
+                user.getNationality(),
                 user.getRole(),
                 user.isOtpEnabled()
         );

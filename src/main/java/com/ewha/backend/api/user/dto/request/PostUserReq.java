@@ -8,9 +8,9 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import com.ewha.backend._core.constraint.ValidLoginId;
+import com.ewha.backend._core.constraint.ValidNationality;
 import com.ewha.backend._core.constraint.ValidPassword;
 import com.ewha.backend._core.constraint.ValidPhone;
-import com.ewha.backend.entity._common.Country;
 import com.ewha.backend.entity.user.TermsType;
 
 /**
@@ -25,7 +25,7 @@ public record PostUserReq(
         @NotBlank(message = "이메일을 입력해주세요.") @Email(message = "이메일 형식이 올바르지 않습니다.") @Size(
                 max = 254, message = "254자 이하로 입력해주세요."
         ) String email,
-        @NotNull(message = "관심 국가를 선택해주세요.") Country country,
+        @NotNull(message = "국적을 선택해주세요.") @ValidNationality String nationality,
         @NotNull(message = "약관에 동의해주세요.") Set<TermsType> agreements,
         String turnstileToken
 ) {

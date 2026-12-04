@@ -3,7 +3,6 @@ package com.ewha.backend.api.user.dto.response;
 import java.time.Instant;
 
 import com.ewha.backend._core.util.MaskingUtils;
-import com.ewha.backend.entity._common.Country;
 import com.ewha.backend.entity.user.User;
 import com.ewha.backend.entity.user.UserStatus;
 
@@ -15,7 +14,7 @@ public record GetAdminUserListRes(
         String loginId,
         String name,
         String phone,
-        Country country,
+        String nationality,
         UserStatus status,
         Instant createdAt
 ) {
@@ -26,7 +25,7 @@ public record GetAdminUserListRes(
                 user.getLoginId(),
                 user.getName(),
                 MaskingUtils.phone(user.getPhone()),
-                user.getCountry(),
+                user.getNationality(),
                 user.getStatus(),
                 user.getCreatedAt()
         );

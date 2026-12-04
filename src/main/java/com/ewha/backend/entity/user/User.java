@@ -14,7 +14,6 @@ import lombok.NoArgsConstructor;
 
 import com.ewha.backend._core.infrastructure.converter.AESConverter;
 import com.ewha.backend.entity._common.BaseTimeEntity;
-import com.ewha.backend.entity._common.Country;
 
 @Entity
 @Getter
@@ -46,9 +45,9 @@ public class User extends BaseTimeEntity {
     @Column(nullable = false, length = 500)
     private String email;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20, columnDefinition = "varchar(20)")
-    private Country country;
+    // ISO 3166-1 두 글자 국가 코드. 탈퇴하면 null
+    @Column(length = 2, columnDefinition = "char(2)")
+    private String nationality;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20, columnDefinition = "varchar(20)")
@@ -67,7 +66,7 @@ public class User extends BaseTimeEntity {
             String phone,
             String phoneHash,
             String email,
-            Country country
+            String nationality
     ) {
         this.loginId = loginId;
         this.password = password;
@@ -75,7 +74,7 @@ public class User extends BaseTimeEntity {
         this.phone = phone;
         this.phoneHash = phoneHash;
         this.email = email;
-        this.country = country;
+        this.nationality = nationality;
         this.role = Role.USER;
         this.status = UserStatus.ACTIVE;
     }
@@ -90,17 +89,17 @@ public class User extends BaseTimeEntity {
             String phone,
             String phoneHash,
             String email,
-            Country country
+            String nationality
     ) {
-        return new User(loginId, password, name, phone, phoneHash, email, country);
+        return new User(loginId, password, name, phone, phoneHash, email, nationality);
     }
 
-    public void updateProfile(String name, String phone, String phoneHash, String email, Country country) {
+    public void updateProfile(String name, String phone, String phoneHash, String email, String nationality) {
         this.name = name;
         this.phone = phone;
         this.phoneHash = phoneHash;
         this.email = email;
-        this.country = country;
+        this.nationality = nationality;
     }
 
     /**
@@ -122,7 +121,7 @@ public class User extends BaseTimeEntity {
         this.otpSecret = null;
         this.phone = "";
         this.email = "";
-        this.country = Country.UNDECIDED;
+        this.nationality = null;
         this.status = UserStatus.WITHDRAWN;
         this.withdrawnAt = now;
     }

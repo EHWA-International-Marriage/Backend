@@ -107,7 +107,7 @@ class UserControllerTest {
                                         fieldWithPath("name").description("이름"),
                                         fieldWithPath("phone").description("휴대폰 번호 (- 포함 가능)"),
                                         fieldWithPath("email").description("이메일"),
-                                        fieldWithPath("country").description("관심 국가"),
+                                        fieldWithPath("nationality").description("국적 (ISO 두 글자 코드, 예: KR)"),
                                         fieldWithPath("agreements")
                                                 .description("동의한 약관: SERVICE(필수), PRIVACY(필수), MARRIAGE_STANDARD(선택)"),
                                         fieldWithPath("turnstileToken").description("Turnstile 토큰")
@@ -160,7 +160,7 @@ class UserControllerTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"loginId, ab", "loginId, 한글아이디", "password, 12345", "password, 비밀번호입니다", "passwordConfirm, different1", "name, ' '", "phone, 02-123-4567", "email, not-email", "country, MARS"
+    @CsvSource({"loginId, ab", "loginId, 한글아이디", "password, 12345", "password, 비밀번호입니다", "passwordConfirm, different1", "name, ' '", "phone, 02-123-4567", "email, not-email", "nationality, XX", "nationality, kr"
     })
     @DisplayName("입력값이 잘못되면 400")
     void invalidInput(String field, String value) throws Exception {
@@ -218,7 +218,7 @@ class UserControllerTest {
                                                 fieldWithPath("name").description("이름"),
                                                 fieldWithPath("phone").description("가린 휴대폰 번호"),
                                                 fieldWithPath("email").description("가린 이메일"),
-                                                fieldWithPath("country").description("관심 국가"),
+                                                fieldWithPath("nationality").description("국적 (ISO 두 글자 코드, 예: KR)"),
                                                 fieldWithPath("role").description("권한: USER, ADMIN"),
                                                 fieldWithPath("otpEnabled").description("2단계 인증 설정 여부")
                                         )
@@ -234,7 +234,7 @@ class UserControllerTest {
         Cookie token = accessToken(user);
 
         mockMvc
-                .perform(json(patch("/auth/me"), Map.of("phone", "010-2222-3333", "country", "VIETNAM")).cookie(token))
+                .perform(json(patch("/auth/me"), Map.of("phone", "010-2222-3333", "nationality", "VN")).cookie(token))
                 .andExpect(status().isOk())
                 .andDo(
                         document(
@@ -243,7 +243,7 @@ class UserControllerTest {
                                         fieldWithPath("name").type(JsonFieldType.STRING).description("이름").optional(),
                                         fieldWithPath("phone").description("휴대폰 번호").optional(),
                                         fieldWithPath("email").type(JsonFieldType.STRING).description("이메일").optional(),
-                                        fieldWithPath("country").description("관심 국가").optional()
+                                        fieldWithPath("nationality").description("국적 (ISO 두 글자 코드, 예: KR)").optional()
                                 ),
                                 ApiDocumentUtils.commonResult()
                         )
@@ -254,7 +254,7 @@ class UserControllerTest {
                 .andExpect(jsonPath("$.data.name").value("홍길동"))
                 .andExpect(jsonPath("$.data.phone").value("010-****-3333"))
                 .andExpect(jsonPath("$.data.email").value("te***@example.com"))
-                .andExpect(jsonPath("$.data.country").value("VIETNAM"));
+                .andExpect(jsonPath("$.data.nationality").value("VN"));
         mockMvc
                 .perform(json(patch("/auth/me"), Map.of("name", " ")).cookie(token))
                 .andExpect(status().isBadRequest());
@@ -380,8 +380,8 @@ class UserControllerTest {
                                 PHONE,
                                 "email",
                                 "test@example.com",
-                                "country",
-                                "UZBEKISTAN",
+                                "nationality",
+                                "UZ",
                                 "agreements",
                                 List.of("SERVICE", "PRIVACY")
                         )
