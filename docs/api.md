@@ -11,7 +11,7 @@
 - 인증은 HttpOnly 쿠키로 합니다. 프론트는 요청에 `credentials: 'include'`를 붙입니다.
 - 응답 형식은 `{ error, message, data }`이고, 페이지 목록에는 `pageInfo`가 추가됩니다.
 - 목록은 `page`(0부터), `size`를 받습니다.
-- 401 메시지가 `만료된 토큰입니다.`이면 `POST /sessions/refresh`를 호출한 뒤 원래 요청을 다시 보냅니다.
+- `/auth/**`, `/admin/**` 요청이 401이면 `POST /sessions/refresh`를 호출한 뒤 원래 요청을 다시 보냅니다. 만료된 access 토큰은 브라우저가 쿠키에서 지우므로 메시지로 구분하지 않습니다.
 
 ## 로그인
 
