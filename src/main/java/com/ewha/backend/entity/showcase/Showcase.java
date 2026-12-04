@@ -108,6 +108,10 @@ public class Showcase extends BaseTimeEntity {
         this.seo = seo;
     }
 
+    public boolean isPublished(Instant now) {
+        return publishedAt != null && !publishedAt.isAfter(now);
+    }
+
     public SeoMeta getSeo() {
         return seo == null ? SeoMeta.EMPTY : seo;
     }

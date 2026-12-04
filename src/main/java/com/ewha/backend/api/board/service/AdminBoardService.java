@@ -1,5 +1,7 @@
 package com.ewha.backend.api.board.service;
 
+import java.time.Clock;
+
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.data.domain.Page;
@@ -41,6 +43,7 @@ public class AdminBoardService {
     private final SlugService          slugService;
     private final AdminLogService      adminLogService;
     private final HtmlSanitizer        htmlSanitizer;
+    private final Clock                clock;
 
     public Page<GetBoardListRes> searchBoards(BoardType type, String keyword, Pageable pageable) {
         return boardReader.toListRes(boardQueryRepository.searchAll(type, keyword, pageable));
@@ -75,18 +78,21 @@ public class AdminBoardService {
         slugService.change(SlugTarget.BOARD, board.getId(), null, slug);
         fileService.replaceBoardFiles(board, req.fileIds());
         adminLogService.record(AdminAction.BOARD_CREATE, board.getId());
+        boardService.publishChange(board, false);
         return board.getId();
     }
 
     @Transactional
     public void updateBoard(long id, SaveAdminBoardReq req) {
         Board board = boardRepository.getById(id);
+        boolean wasPublished = board.isPublished(clock.instant());
         String slug = normalizeSlug(req.slug(), board.getType(), id);
         slugService.change(SlugTarget.BOARD, id, board.getSlug(), slug);
         board.update(req.title(), htmlSanitizer.sanitizeAdmin(req.content()));
         board.publish(req.publishedAt(), slug, seoOf(req));
         fileService.replaceBoardFiles(board, req.fileIds());
         adminLogService.record(AdminAction.BOARD_UPDATE, id);
+        boardService.publishChange(board, wasPublished);
     }
 
     @Transactional

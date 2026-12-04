@@ -1,13 +1,10 @@
 package com.ewha.backend._core.infrastructure.client;
 
-import java.time.Duration;
-
 import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.http.MediaType;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -28,14 +25,12 @@ public class TurnstileClient {
 
     static final String VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
-    private static final Duration TIMEOUT = Duration.ofSeconds(5);
-
     private final String     secret;
     private final RestClient restClient;
 
     @Autowired
     public TurnstileClient(TurnstileProperties properties) {
-        this(properties, RestClient.builder().requestFactory(requestFactory()));
+        this(properties, RestClients.builder());
     }
 
     TurnstileClient(TurnstileProperties properties, RestClient.Builder builder) {
@@ -72,13 +67,6 @@ public class TurnstileClient {
             log.error("[Turnstile] 확인 요청 실패: {}", e.getClass().getSimpleName());
             return false;
         }
-    }
-
-    private static SimpleClientHttpRequestFactory requestFactory() {
-        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(TIMEOUT);
-        factory.setReadTimeout(TIMEOUT);
-        return factory;
     }
 
     record VerifyRes(boolean success) {
