@@ -6,6 +6,7 @@ import java.util.List;
 
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -19,6 +20,8 @@ import com.ewha.backend.api.board.dto.request.UpdateBoardReq;
 import com.ewha.backend.api.board.dto.response.GetBoardListRes;
 import com.ewha.backend.api.board.dto.response.GetBoardRes;
 import com.ewha.backend.api.file.service.FileService;
+import com.ewha.backend.api.seo.event.ContentChangedEvent;
+import com.ewha.backend.api.seo.service.ContentPath;
 import com.ewha.backend.api.seo.service.SlugService;
 import com.ewha.backend.entity.board.Board;
 import com.ewha.backend.entity.board.BoardType;
@@ -34,15 +37,16 @@ import com.ewha.backend.entity.user.repository.UserRepository;
 @Transactional(readOnly = true)
 public class BoardService {
 
-    private final BoardRepository      boardRepository;
-    private final BoardQueryRepository boardQueryRepository;
-    private final CommentRepository    commentRepository;
-    private final UserRepository       userRepository;
-    private final BoardReader          boardReader;
-    private final FileService          fileService;
-    private final SlugService          slugService;
-    private final HtmlSanitizer        htmlSanitizer;
-    private final Clock                clock;
+    private final BoardRepository           boardRepository;
+    private final BoardQueryRepository      boardQueryRepository;
+    private final CommentRepository         commentRepository;
+    private final UserRepository            userRepository;
+    private final BoardReader               boardReader;
+    private final FileService               fileService;
+    private final SlugService               slugService;
+    private final HtmlSanitizer             htmlSanitizer;
+    private final ApplicationEventPublisher eventPublisher;
+    private final Clock                     clock;
 
     /**
      * 공개 게시판 목록. type이 null이면 공개 게시판 전체.
@@ -103,7 +107,9 @@ public class BoardService {
 
     @Transactional
     public void updateBoard(long id, UpdateBoardReq req) {
-        getMine(id).update(req.title(), htmlSanitizer.sanitizeMember(req.content()));
+        Board board = getMine(id);
+        board.update(req.title(), htmlSanitizer.sanitizeMember(req.content()));
+        publishChange(board, false);
     }
 
     @Transactional
@@ -120,6 +126,16 @@ public class BoardService {
         fileService.replaceBoardFiles(board, List.of());
         slugService.deleteAll(SlugTarget.BOARD, board.getId());
         boardRepository.delete(board);
+        publishChange(board, false);
+    }
+
+    /**
+     * 검색에 노출되는 글이 바뀌었음을 알린다. 주소가 없거나 공개된 적 없는 글은 알리지 않는다.
+     */
+    void publishChange(Board board, boolean wasPublished) {
+        if (board.getSlug() != null && (wasPublished || board.isPublished(clock.instant()))) {
+            eventPublisher.publishEvent(ContentChangedEvent.of(ContentPath.of(board.getType(), board.getSlug())));
+        }
     }
 
     /**

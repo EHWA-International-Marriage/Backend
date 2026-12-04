@@ -10,5 +10,6 @@ public enum AdminAction {
     BOARD_READ,
     BOARD_CREATE,
     BOARD_UPDATE,
-    BOARD_DELETE
+    BOARD_DELETE,
+    COUNTRY_UPDATE
 }

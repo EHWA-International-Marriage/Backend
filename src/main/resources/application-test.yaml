@@ -10,3 +10,8 @@ s3:
   public-url: https://cdn.example.com
   access-key: test
   secret-key: test
+
+site:
+  base-url: https://example.com
+  index-now-key: ""
+  build-hook-url: ""
