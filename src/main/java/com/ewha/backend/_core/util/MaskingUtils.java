@@ -1,0 +1,31 @@
+package com.ewha.backend._core.util;
+
+/**
+ * 응답에 내보내는 개인정보를 가린다.
+ */
+public final class MaskingUtils {
+
+    private MaskingUtils() {
+    }
+
+    /**
+     * 01012345678 → 010-****-5678
+     */
+    public static String phone(String phone) {
+        if (phone.length() < 7) {
+            return "****";
+        }
+        return phone.substring(0, 3) + "-****-" + phone.substring(phone.length() - 4);
+    }
+
+    /**
+     * hong@example.com → ho***@example.com
+     */
+    public static String email(String email) {
+        int at = email.indexOf('@');
+        if (at < 0) {
+            return "***";
+        }
+        return email.substring(0, Math.min(2, at)) + "***" + email.substring(at);
+    }
+}

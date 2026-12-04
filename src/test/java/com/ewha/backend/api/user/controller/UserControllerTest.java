@@ -1,9 +1,13 @@
 package com.ewha.backend.api.user.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.restdocs.mockmvc.MockMvcRestDocumentation.document;
+import static org.springframework.restdocs.mockmvc.RestDocumentationRequestBuilders.delete;
 import static org.springframework.restdocs.mockmvc.RestDocumentationRequestBuilders.get;
+import static org.springframework.restdocs.mockmvc.RestDocumentationRequestBuilders.patch;
 import static org.springframework.restdocs.mockmvc.RestDocumentationRequestBuilders.post;
+import static org.springframework.restdocs.mockmvc.RestDocumentationRequestBuilders.put;
 import static org.springframework.restdocs.payload.PayloadDocumentation.fieldWithPath;
 import static org.springframework.restdocs.payload.PayloadDocumentation.requestFields;
 import static org.springframework.restdocs.request.RequestDocumentation.parameterWithName;
@@ -23,9 +27,12 @@ import org.springframework.boot.restdocs.test.autoconfigure.AutoConfigureRestDoc
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.restdocs.payload.JsonFieldType;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.annotation.Transactional;
 
 import org.junit.jupiter.api.DisplayName;
@@ -34,11 +41,14 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import com.ewha.backend._core.infrastructure.servlet.AuthCookieManager;
+import com.ewha.backend.api.auth.dto.TokenPair;
 import com.ewha.backend.api.auth.service.TokenService;
+import com.ewha.backend.entity.auth.exception.InvalidTokenException;
 import com.ewha.backend.entity.user.Role;
 import com.ewha.backend.entity.user.TermsAgreement;
 import com.ewha.backend.entity.user.TermsType;
 import com.ewha.backend.entity.user.User;
+import com.ewha.backend.entity.user.UserStatus;
 import com.ewha.backend.entity.user.repository.TermsAgreementRepository;
 import com.ewha.backend.entity.user.repository.UserRepository;
 import com.ewha.backend.support.ApiDocumentUtils;
@@ -70,6 +80,9 @@ class UserControllerTest {
 
     @Autowired
     TokenService tokenService;
+
+    @Autowired
+    PasswordEncoder passwordEncoder;
 
     @Autowired
     EntityManager entityManager;
@@ -188,12 +201,151 @@ class UserControllerTest {
                                                 fieldWithPath("id").description("회원 ID"),
                                                 fieldWithPath("loginId").description("아이디"),
                                                 fieldWithPath("name").description("이름"),
+                                                fieldWithPath("phone").description("가린 휴대폰 번호"),
+                                                fieldWithPath("email").description("가린 이메일"),
                                                 fieldWithPath("country").description("관심 국가"),
                                                 fieldWithPath("role").description("권한: USER, ADMIN")
                                         )
                         )
                 );
         mockMvc.perform(get("/auth/me")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("보낸 항목만 수정하고, 응답에서는 연락처를 가린다")
+    void updateMe() throws Exception {
+        User user = userRepository.save(UserFixture.create("me_user", Role.USER));
+        Cookie token = accessToken(user);
+
+        mockMvc
+                .perform(json(patch("/auth/me"), Map.of("phone", "010-2222-3333", "country", "VIETNAM")).cookie(token))
+                .andExpect(status().isOk())
+                .andDo(
+                        document(
+                                "user/update-me",
+                                requestFields(
+                                        fieldWithPath("name").type(JsonFieldType.STRING).description("이름").optional(),
+                                        fieldWithPath("phone").description("휴대폰 번호").optional(),
+                                        fieldWithPath("email").type(JsonFieldType.STRING).description("이메일").optional(),
+                                        fieldWithPath("country").description("관심 국가").optional()
+                                ),
+                                ApiDocumentUtils.commonResult()
+                        )
+                );
+
+        mockMvc
+                .perform(get("/auth/me").cookie(token))
+                .andExpect(jsonPath("$.data.name").value("홍길동"))
+                .andExpect(jsonPath("$.data.phone").value("010-****-3333"))
+                .andExpect(jsonPath("$.data.email").value("te***@example.com"))
+                .andExpect(jsonPath("$.data.country").value("VIETNAM"));
+        mockMvc
+                .perform(json(patch("/auth/me"), Map.of("name", " ")).cookie(token))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("다른 회원의 휴대폰 번호로는 바꿀 수 없다")
+    void updateMeDuplicatedPhone() throws Exception {
+        signUp(Map.of()).andExpect(status().isCreated());
+        User user = userRepository.save(UserFixture.create("me_user", Role.USER));
+
+        mockMvc
+                .perform(json(patch("/auth/me"), Map.of("phone", PHONE)).cookie(accessToken(user)))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    @DisplayName("비밀번호를 바꾸면 모든 기기에서 로그아웃된다")
+    void updatePassword() throws Exception {
+        User user = userRepository.save(UserFixture.create("me_user", passwordEncoder.encode("oldPass1!")));
+        Cookie token = accessToken(user);
+        TokenPair otherDevice = tokenService.issue(user.getId(), user.getRole());
+        Map<String, Object> body = Map
+                .of("currentPassword", "oldPass1!", "password", "newPass1!", "passwordConfirm", "newPass1!");
+
+        mockMvc
+                .perform(
+                        json(
+                                put("/auth/me/password"),
+                                Map
+                                        .of(
+                                                "currentPassword",
+                                                "wrong",
+                                                "password",
+                                                "newPass1!",
+                                                "passwordConfirm",
+                                                "newPass1!"
+                                        )
+                        ).cookie(token)
+                )
+                .andExpect(status().isBadRequest());
+        mockMvc
+                .perform(json(put("/auth/me/password"), body).cookie(token))
+                .andExpect(status().isOk())
+                .andDo(
+                        document(
+                                "user/update-password",
+                                requestFields(
+                                        fieldWithPath("currentPassword").description("현재 비밀번호"),
+                                        fieldWithPath("password").description("새 비밀번호"),
+                                        fieldWithPath("passwordConfirm").description("새 비밀번호 확인")
+                                ),
+                                ApiDocumentUtils.commonResult()
+                        )
+                );
+
+        assertThat(passwordEncoder.matches("newPass1!", user.getPassword())).isTrue();
+        mockMvc.perform(get("/auth/me").cookie(token)).andExpect(status().isUnauthorized());
+        mockMvc
+                .perform(
+                        get("/auth/me")
+                                .cookie(
+                                        new Cookie(AuthCookieManager.ACCESS_TOKEN, otherDevice.accessToken().value())
+                                )
+                )
+                .andExpect(status().isUnauthorized());
+        assertThatThrownBy(() -> tokenService.reissue(otherDevice.refreshToken().value()))
+                .isInstanceOf(InvalidTokenException.class);
+    }
+
+    @Test
+    @DisplayName("탈퇴하면 개인정보를 지우고, 같은 아이디와 번호로 다시 가입할 수 있다")
+    void deleteMe() throws Exception {
+        signUp(Map.of()).andExpect(status().isCreated());
+        User user = userRepository.findByLoginId(LOGIN_ID).orElseThrow();
+        Cookie token = accessToken(user);
+
+        mockMvc
+                .perform(json(delete("/auth/me"), Map.of("password", "wrong")).cookie(token))
+                .andExpect(status().isBadRequest());
+        mockMvc
+                .perform(json(delete("/auth/me"), Map.of("password", "password1!")).cookie(token))
+                .andExpect(status().isOk())
+                .andDo(
+                        document(
+                                "user/delete-me",
+                                requestFields(fieldWithPath("password").description("비밀번호")),
+                                ApiDocumentUtils.commonResult()
+                        )
+                );
+
+        assertThat(user.getStatus()).isEqualTo(UserStatus.WITHDRAWN);
+        assertThat(user.getPhone()).isEmpty();
+        assertThat(user.getEmail()).isEmpty();
+        mockMvc.perform(get("/auth/me").cookie(token)).andExpect(status().isUnauthorized());
+        signUp(Map.of()).andExpect(status().isCreated());
+    }
+
+    private Cookie accessToken(User user) {
+        return new Cookie(
+                AuthCookieManager.ACCESS_TOKEN,
+                tokenService.issue(user.getId(), user.getRole()).accessToken().value()
+        );
+    }
+
+    private MockHttpServletRequestBuilder json(MockHttpServletRequestBuilder builder, Map<String, Object> body) {
+        return builder.contentType(MediaType.APPLICATION_JSON).content(jsonMapper.writeValueAsString(body));
     }
 
     private ResultActions signUp(Map<String, Object> overrides) throws Exception {

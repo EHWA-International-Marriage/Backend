@@ -21,7 +21,7 @@ public record PostUserReq(
         @ValidPassword String password,
         @NotNull(message = "비밀번호 확인을 입력해주세요.") String passwordConfirm,
         @NotBlank(message = "이름을 입력해주세요.") @Size(max = 50, message = "50자 이하로 입력해주세요.") String name,
-        @ValidPhone String phone,
+        @NotNull(message = "휴대폰 번호를 입력해주세요.") @ValidPhone String phone,
         @NotBlank(message = "이메일을 입력해주세요.") @Email(message = "이메일 형식이 올바르지 않습니다.") @Size(
                 max = 254, message = "254자 이하로 입력해주세요."
         ) String email,
