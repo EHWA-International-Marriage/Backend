@@ -105,7 +105,7 @@ class UserControllerTest {
                                         fieldWithPath("password").description("비밀번호 (영문, 숫자, 특수문자 6~64자)"),
                                         fieldWithPath("passwordConfirm").description("비밀번호 확인"),
                                         fieldWithPath("name").description("이름"),
-                                        fieldWithPath("phone").description("휴대폰 번호 (- 포함 가능)"),
+                                        fieldWithPath("phone").description("휴대폰 번호 (010-1234-5678 또는 +84912345678)"),
                                         fieldWithPath("email").description("이메일"),
                                         fieldWithPath("nationality").description("국적 (ISO 두 글자 코드, 예: KR)"),
                                         fieldWithPath("agreements")
@@ -137,6 +137,17 @@ class UserControllerTest {
     }
 
     @Test
+    @DisplayName("해외 번호로도 가입할 수 있다")
+    void createUserWithForeignPhone() throws Exception {
+        signUp(Map.of("phone", "+84912345678")).andExpect(status().isCreated());
+
+        User user = userRepository.findByLoginId(LOGIN_ID).orElseThrow();
+        mockMvc
+                .perform(get("/auth/me").cookie(accessToken(user)))
+                .andExpect(jsonPath("$.data.phone").value("+849****5678"));
+    }
+
+    @Test
     @DisplayName("한 시간에 10번 넘게 가입하면 429")
     void createUserLimit() throws Exception {
         signUp(Map.of()).andExpect(status().isCreated());
@@ -160,7 +171,7 @@ class UserControllerTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"loginId, ab", "loginId, 한글아이디", "password, 12345", "password, 비밀번호입니다", "passwordConfirm, different1", "name, ' '", "phone, 02-123-4567", "email, not-email", "nationality, XX", "nationality, kr"
+    @CsvSource({"loginId, ab", "loginId, 한글아이디", "password, 12345", "password, 비밀번호입니다", "passwordConfirm, different1", "name, ' '", "phone, 02-123-4567", "phone, +821012345678", "phone, +84-912", "email, not-email", "nationality, XX", "nationality, kr"
     })
     @DisplayName("입력값이 잘못되면 400")
     void invalidInput(String field, String value) throws Exception {
