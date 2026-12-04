@@ -16,11 +16,14 @@ public final class MaskingUtils {
     }
 
     /**
-     * 01012345678 → 010-****-5678
+     * 01012345678 → 010-****-5678, +84912345678 → +849****5678
      */
     public static String phone(String phone) {
         if (phone.length() < 7) {
             return "****";
+        }
+        if (phone.startsWith("+")) {
+            return phone.substring(0, 4) + "****" + phone.substring(phone.length() - 4);
         }
         return phone.substring(0, 3) + "-****-" + phone.substring(phone.length() - 4);
     }

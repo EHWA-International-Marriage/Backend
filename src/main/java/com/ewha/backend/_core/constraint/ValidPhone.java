@@ -11,8 +11,11 @@ import jakarta.validation.Payload;
 import jakarta.validation.ReportAsSingleViolation;
 import jakarta.validation.constraints.Pattern;
 
+/**
+ * 한국 휴대폰 번호(010-1234-5678) 또는 국가 번호를 붙인 해외 번호(+84912345678). null은 통과한다.
+ */
 @Documented
-@Pattern(regexp = "^01[016789]-?\\d{3,4}-?\\d{4}$")
+@Pattern(regexp = "^(01[016789]-?\\d{3,4}-?\\d{4}|\\+(?!82)[1-9]\\d{6,14})$")
 @ReportAsSingleViolation
 @Constraint(validatedBy = {})
 @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.ANNOTATION_TYPE})
