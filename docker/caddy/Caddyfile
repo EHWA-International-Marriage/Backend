@@ -1,0 +1,4 @@
+# HTTPS 인증서는 Caddy가 자동으로 발급하고 갱신한다
+{$API_DOMAIN} {
+	reverse_proxy app:8080
+}
