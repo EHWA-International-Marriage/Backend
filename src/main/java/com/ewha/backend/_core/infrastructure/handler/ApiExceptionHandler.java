@@ -14,6 +14,8 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.ewha.backend._core.dto.ApiResponse;
@@ -81,6 +83,17 @@ public class ApiExceptionHandler {
     public ResponseEntity<CommonResult> handleTypeMismatch(MethodArgumentTypeMismatchException e) {
         log.info("[TypeMismatch] {}", e.getName());
         return ApiResponse.failedOf(HttpStatus.BAD_REQUEST, e.getName() + ": 형식이 올바르지 않습니다.");
+    }
+
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<CommonResult> handleMissingPart(MissingServletRequestPartException e) {
+        log.info("[MissingPart] {}", e.getRequestPartName());
+        return ApiResponse.failedOf(HttpStatus.BAD_REQUEST, e.getRequestPartName() + ": 필수 값입니다.");
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<CommonResult> handleMaxUploadSize(MaxUploadSizeExceededException e) {
+        return ApiResponse.failedOf(HttpStatus.CONTENT_TOO_LARGE, "파일은 10MB까지 업로드할 수 있습니다.");
     }
 
     // 없는 경로는 반드시 404 (soft 404 방지)

@@ -4,3 +4,9 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop
+
+s3:
+  bucket: test-bucket
+  public-url: https://cdn.example.com
+  access-key: test
+  secret-key: test
