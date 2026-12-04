@@ -13,7 +13,8 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: none
+      # 테이블은 Flyway(db/migration)로 만들고, 코드와 다르면 서버가 켜지지 않는다
+      ddl-auto: validate
     properties:
       hibernate:
         jdbc:
