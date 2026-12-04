@@ -105,8 +105,7 @@ erDiagram
     admin_logs {
         bigint user_id FK "관리자"
         varchar(50) action "예: CONSULT_READ, USER_SUSPEND"
-        varchar(20) target_type
-        bigint target_id "NULL"
+        bigint target_id
         varchar(45) ip
     }
 ```
