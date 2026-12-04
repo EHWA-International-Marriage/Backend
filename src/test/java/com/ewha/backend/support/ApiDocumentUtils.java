@@ -20,6 +20,13 @@ public final class ApiDocumentUtils {
         );
     }
 
+    /**
+     * 목록 응답의 data 배열 항목.
+     */
+    public static ResponseFieldsSnippet pageFields(FieldDescriptor... fields) {
+        return responseFields(beneathPath("data[]").withSubsectionId("data"), fields);
+    }
+
     public static ResponseFieldsSnippet dataFields(FieldDescriptor... fields) {
         return responseFields(beneathPath("data").withSubsectionId("data"), fields);
     }

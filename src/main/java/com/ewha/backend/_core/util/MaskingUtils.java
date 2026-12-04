@@ -9,6 +9,13 @@ public final class MaskingUtils {
     }
 
     /**
+     * 홍길동 → 홍**
+     */
+    public static String name(String name) {
+        return name.substring(0, name.offsetByCodePoints(0, 1)) + "**";
+    }
+
+    /**
      * 01012345678 → 010-****-5678
      */
     public static String phone(String phone) {
