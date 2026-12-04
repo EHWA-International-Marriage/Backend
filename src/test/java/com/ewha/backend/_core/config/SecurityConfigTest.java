@@ -21,6 +21,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.annotation.Transactional;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -34,7 +35,10 @@ import com.ewha.backend.api.auth.service.TokenService;
 import com.ewha.backend.entity.auth.exception.ExpiredTokenException;
 import com.ewha.backend.entity.auth.exception.InvalidTokenException;
 import com.ewha.backend.entity.user.Role;
+import com.ewha.backend.entity.user.User;
+import com.ewha.backend.entity.user.repository.UserRepository;
 import com.ewha.backend.support.SecurityPropertiesFixture;
+import com.ewha.backend.support.UserFixture;
 
 /**
  * 실제 필터 체인 + Redis(docker compose)로 경로 권한, 블랙리스트, refresh 회전, 보안 헤더, CORS를 확인한다.
@@ -53,6 +57,9 @@ class SecurityConfigTest {
 
     @Autowired
     TokenService tokenService;
+
+    @Autowired
+    UserRepository userRepository;
 
     @Autowired
     SecurityProperties securityProperties;
@@ -200,9 +207,11 @@ class SecurityConfigTest {
         }
 
         @Test
+        @Transactional
         @DisplayName("재발급하면 새 토큰 쌍이 나오고, 쓴 refresh 토큰은 다시 쓸 수 없다(회전)")
         void rotation() throws Exception {
-            TokenPair first = tokenService.issue(30L, Role.ADMIN);
+            User admin = userRepository.save(UserFixture.create("rotation_admin", Role.ADMIN));
+            TokenPair first = tokenService.issue(admin.getId(), admin.getRole());
 
             TokenPair second = tokenService.reissue(first.refreshToken().value());
 
