@@ -31,6 +31,15 @@ public final class UserFixture {
     public static User create(String loginId, Role role) {
         User user = create(loginId, "encoded");
         ReflectionTestUtils.setField(user, "role", role);
+        if (role == Role.ADMIN) {
+            user.enableOtp("OTPSECRET");
+        }
+        return user;
+    }
+
+    public static User createAdminWithoutOtp(String loginId, String encodedPassword) {
+        User user = create(loginId, encodedPassword);
+        ReflectionTestUtils.setField(user, "role", Role.ADMIN);
         return user;
     }
 

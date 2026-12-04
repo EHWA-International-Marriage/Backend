@@ -18,6 +18,7 @@ erDiagram
     users {
         varchar(30) login_id UK "영문·숫자·_ 3자 이상"
         varchar(60) password "BCrypt"
+        varchar(255) otp_secret "NULL, AES 암호화, 관리자 2단계 인증 키"
         varchar(50) name
         varchar(255) phone "AES 암호화"
         char(64) phone_hash UK "HMAC-SHA256, 중복 가입 확인용"

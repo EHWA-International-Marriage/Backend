@@ -6,8 +6,9 @@ import com.ewha.backend.entity.user.Role;
 import com.ewha.backend.entity.user.User;
 
 /**
- * @param phone 가린 휴대폰 번호
- * @param email 가린 이메일
+ * @param phone      가린 휴대폰 번호
+ * @param email      가린 이메일
+ * @param otpEnabled false인 관리자는 2단계 인증을 설정해야 관리자 기능을 쓸 수 있다
  */
 public record GetMeRes(
         long id,
@@ -16,7 +17,8 @@ public record GetMeRes(
         String phone,
         String email,
         Country country,
-        Role role
+        Role role,
+        boolean otpEnabled
 ) {
 
     public static GetMeRes from(User user) {
@@ -27,7 +29,8 @@ public record GetMeRes(
                 MaskingUtils.phone(user.getPhone()),
                 MaskingUtils.email(user.getEmail()),
                 user.getCountry(),
-                user.getRole()
+                user.getRole(),
+                user.isOtpEnabled()
         );
     }
 }

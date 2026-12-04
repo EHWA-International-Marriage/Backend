@@ -20,6 +20,7 @@ import org.springframework.boot.restdocs.test.autoconfigure.AutoConfigureRestDoc
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.restdocs.payload.JsonFieldType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -86,7 +87,11 @@ class SessionControllerTest {
                                 "session/login",
                                 requestFields(
                                         fieldWithPath("loginId").description("아이디"),
-                                        fieldWithPath("password").description("비밀번호")
+                                        fieldWithPath("password").description("비밀번호"),
+                                        fieldWithPath("otpCode")
+                                                .type(JsonFieldType.STRING)
+                                                .description("인증 앱의 6자리 코드 (관리자만)")
+                                                .optional()
                                 ),
                                 ApiDocumentUtils.commonResult()
                         )

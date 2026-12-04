@@ -219,7 +219,8 @@ class UserControllerTest {
                                                 fieldWithPath("phone").description("가린 휴대폰 번호"),
                                                 fieldWithPath("email").description("가린 이메일"),
                                                 fieldWithPath("country").description("관심 국가"),
-                                                fieldWithPath("role").description("권한: USER, ADMIN")
+                                                fieldWithPath("role").description("권한: USER, ADMIN"),
+                                                fieldWithPath("otpEnabled").description("2단계 인증 설정 여부")
                                         )
                         )
                 );
