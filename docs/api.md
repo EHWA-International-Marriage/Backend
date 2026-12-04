@@ -17,9 +17,13 @@
 
 | 메서드 | 경로 | 설명 | 요청 |
 |---|---|---|---|
-| POST | `/sessions` | 로그인 | `loginId`, `password` |
+| POST | `/sessions` | 로그인 | `loginId`, `password`, `otpCode`(관리자) |
 | POST | `/sessions/refresh` | 토큰 재발급 | 쿠키 |
 | DELETE | `/sessions` | 로그아웃 | 쿠키 |
+| POST | `/auth/otp` | 2단계 인증 키 발급 (관리자) | |
+| PUT | `/auth/otp` | 코드 확인 후 2단계 인증 켜기. 다시 로그인 필요 | `code` |
+
+관리자는 2단계 인증을 설정해야 `/admin/**`을 쓸 수 있습니다. 로그인 응답이 401 `인증 코드를 입력해주세요.`이면 코드를 받아 `otpCode`와 함께 다시 보냅니다.
 
 ## 회원
 

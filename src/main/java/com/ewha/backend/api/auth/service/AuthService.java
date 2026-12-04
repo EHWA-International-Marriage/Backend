@@ -25,18 +25,21 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final TokenService    tokenService;
     private final RateLimiter     rateLimiter;
+    private final OtpService      otpService;
     private final String          dummyPassword;
 
     public AuthService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             TokenService tokenService,
-            RateLimiter rateLimiter
+            RateLimiter rateLimiter,
+            OtpService otpService
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.tokenService = tokenService;
         this.rateLimiter = rateLimiter;
+        this.otpService = otpService;
         this.dummyPassword = passwordEncoder.encode("dummy");
     }
 
@@ -57,6 +60,7 @@ public class AuthService {
         if (!user.isActive()) {
             throw new ForbiddenException("이용이 정지된 계정입니다.");
         }
-        return tokenService.issue(user.getId(), user.getRole());
+        otpService.verify(user, req.otpCode());
+        return tokenService.issue(user.getId(), user.getTokenRole());
     }
 }

@@ -28,6 +28,10 @@ public class User extends BaseTimeEntity {
     @Column(nullable = false, length = 60)
     private String password;
 
+    // 2단계 인증 키. 설정하지 않았으면 null
+    @Convert(converter = AESConverter.class)
+    private String otpSecret;
+
     @Column(nullable = false, length = 50)
     private String name;
 
@@ -115,6 +119,7 @@ public class User extends BaseTimeEntity {
         this.phoneHash = anonymous;
         this.name = "탈퇴한 회원";
         this.password = "";
+        this.otpSecret = null;
         this.phone = "";
         this.email = "";
         this.country = Country.UNDECIDED;
@@ -124,6 +129,21 @@ public class User extends BaseTimeEntity {
 
     public void changeStatus(UserStatus status) {
         this.status = status;
+    }
+
+    public void enableOtp(String otpSecret) {
+        this.otpSecret = otpSecret;
+    }
+
+    public boolean isOtpEnabled() {
+        return otpSecret != null;
+    }
+
+    /**
+     * 토큰에 넣을 권한. 관리자도 2단계 인증을 설정하기 전에는 관리자 기능을 쓸 수 없다.
+     */
+    public Role getTokenRole() {
+        return role == Role.ADMIN && !isOtpEnabled() ? Role.USER : role;
     }
 
     public boolean isActive() {

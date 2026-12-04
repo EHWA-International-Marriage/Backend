@@ -63,7 +63,7 @@ public class TokenService {
             throw new InvalidTokenException();
         }
         User user = userRepository.findById(userId).filter(User::isActive).orElseThrow(InvalidTokenException::new);
-        return issue(user.getId(), user.getRole());
+        return issue(user.getId(), user.getTokenRole());
     }
 
     /**
