@@ -1,0 +1,8 @@
+*
+!gradlew
+!gradle
+!settings.gradle
+!build.gradle
+!ewha-java-formatter-eclipse.xml
+!src
+src/test

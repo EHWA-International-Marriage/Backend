@@ -36,7 +36,9 @@ out/
 ### VS Code ###
 .vscode/
 
-.env
+.env*
+!.env.example
+backups/
 .mcp.json
 .local
 .DS_Store

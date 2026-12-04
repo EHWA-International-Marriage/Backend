@@ -57,3 +57,15 @@ fix: 로그인 실패 횟수가 초기화되지 않는 문제 수정
 - `.env`, 비밀번호, API 키, 토큰은 커밋하지 않습니다. 새 환경변수는 `.env.example`에 이름만 추가합니다.
 - 고객 이름·연락처·상담 내용이 로그나 응답에 그대로 나가지 않게 합니다.
 - 테이블이나 컬럼을 바꿨다면 `db/migration`에 새 SQL 파일(`V2__설명.sql`)을 추가하고 PR 본문에 적습니다. 이미 머지된 SQL 파일은 고치지 않습니다.
+
+## 배포
+
+서버에 Docker를 설치하고 도메인(`API_DOMAIN`)을 서버 IP에 연결한 뒤 실행합니다. 80, 443 포트만 엽니다.
+
+```bash
+git clone -b main https://github.com/EHWA-International-Marriage/Backend.git && cd Backend
+cp .env.example .env   # 운영용 값을 새로 만들어 채운다
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+새 버전을 배포할 때는 `git pull`을 하고 마지막 명령을 다시 실행합니다. DB 백업은 매일 `backups/`에 저장됩니다.
