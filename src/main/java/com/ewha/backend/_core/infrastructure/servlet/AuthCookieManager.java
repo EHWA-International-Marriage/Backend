@@ -25,6 +25,9 @@ public class AuthCookieManager {
     public static final String ACCESS_TOKEN  = "access_token";
     public static final String REFRESH_TOKEN = "refresh_token";
 
+    /** 로그인·재발급·로그아웃 경로. refresh 토큰 쿠키는 이 경로로만 전송된다. */
+    public static final String SESSION_PATH = "/sessions";
+
     private final SecurityProperties.Cookie cookieProperties;
     private final Duration                  accessMaxAge;
     private final Duration                  refreshMaxAge;
@@ -59,7 +62,7 @@ public class AuthCookieManager {
                 .httpOnly(true)
                 .secure(cookieProperties.secure())
                 .sameSite(cookieProperties.sameSite())
-                .path("/")
+                .path(REFRESH_TOKEN.equals(name) ? SESSION_PATH : "/")
                 .maxAge(maxAge);
         if (StringUtils.hasText(cookieProperties.domain())) {
             builder.domain(cookieProperties.domain());
