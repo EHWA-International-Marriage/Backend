@@ -29,6 +29,7 @@ services:
     image: caddy:2
     environment:
       API_DOMAIN: ${API_DOMAIN:?API_DOMAIN is required}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-private_ranges}
     ports:
       - "80:80"
       - "443:443"

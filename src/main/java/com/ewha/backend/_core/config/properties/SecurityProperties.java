@@ -41,13 +41,15 @@ public record SecurityProperties(
     }
 
     /**
-     * @param domain   비어 있으면 Domain 속성 없이(host-only) 발급한다
-     * @param sameSite Strict / Lax / None
+     * @param domain     비어 있으면 Domain 속성 없이(host-only) 발급한다
+     * @param sameSite   Strict / Lax / None
+     * @param pathPrefix 프론트가 API를 다른 경로 아래로 전달할 때 그 경로 (예: /api). 보통은 비운다
      */
     public record Cookie(
             String domain,
             boolean secure,
-            @NotBlank String sameSite
+            @NotBlank String sameSite,
+            String pathPrefix
     ) {
     }
 

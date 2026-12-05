@@ -1,6 +1,7 @@
 package com.ewha.backend._core.infrastructure.servlet;
 
 import java.time.Duration;
+import java.util.Objects;
 import java.util.Optional;
 
 import jakarta.servlet.http.Cookie;
@@ -29,11 +30,13 @@ public class AuthCookieManager {
     public static final String SESSION_PATH = "/sessions";
 
     private final SecurityProperties.Cookie cookieProperties;
+    private final String                    refreshPath;
     private final Duration                  accessMaxAge;
     private final Duration                  refreshMaxAge;
 
     public AuthCookieManager(SecurityProperties securityProperties) {
         this.cookieProperties = securityProperties.cookie();
+        this.refreshPath = Objects.toString(cookieProperties.pathPrefix(), "") + SESSION_PATH;
         this.accessMaxAge = securityProperties.jwt().accessExpiration();
         this.refreshMaxAge = securityProperties.jwt().refreshExpiration();
     }
@@ -62,7 +65,7 @@ public class AuthCookieManager {
                 .httpOnly(true)
                 .secure(cookieProperties.secure())
                 .sameSite(cookieProperties.sameSite())
-                .path(REFRESH_TOKEN.equals(name) ? SESSION_PATH : "/")
+                .path(REFRESH_TOKEN.equals(name) ? refreshPath : "/")
                 .maxAge(maxAge);
         if (StringUtils.hasText(cookieProperties.domain())) {
             builder.domain(cookieProperties.domain());

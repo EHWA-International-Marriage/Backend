@@ -29,7 +29,7 @@ public final class SecurityPropertiesFixture {
         return new SecurityProperties(
                 new SecurityProperties.Jwt(accessSecret, refreshSecret, ACCESS_EXPIRATION, REFRESH_EXPIRATION),
                 new SecurityProperties.Cors(List.of("http://localhost:3000")),
-                new SecurityProperties.Cookie(cookieDomain, true, "Lax"),
+                new SecurityProperties.Cookie(cookieDomain, true, "Lax", null),
                 new SecurityProperties.Encryption(randomKey())
         );
     }

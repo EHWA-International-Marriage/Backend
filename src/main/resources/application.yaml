@@ -67,6 +67,7 @@ security:
     domain: ${COOKIE_DOMAIN:}
     secure: true
     same-site: Lax
+    path-prefix: ${COOKIE_PATH_PREFIX:}
   encryption:
     aes-key: ${AES_SECRET_KEY}
 
