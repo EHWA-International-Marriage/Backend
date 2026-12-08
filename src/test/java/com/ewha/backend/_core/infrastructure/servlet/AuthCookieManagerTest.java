@@ -16,6 +16,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import com.ewha.backend._core.config.properties.SecurityProperties;
 import com.ewha.backend.api.auth.dto.IssuedToken;
 import com.ewha.backend.api.auth.dto.TokenPair;
 import com.ewha.backend.support.SecurityPropertiesFixture;
@@ -85,5 +86,23 @@ class AuthCookieManagerTest {
 
         assertThat(manager.findAccessToken(request)).contains("a");
         assertThat(manager.findRefreshToken(request)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("프론트가 /api 아래로 전달하면 refresh 쿠키 경로도 /api/sessions가 된다")
+    void pathPrefix() {
+        SecurityProperties properties = SecurityPropertiesFixture.create();
+        AuthCookieManager manager = new AuthCookieManager(
+                new SecurityProperties(
+                        properties.jwt(),
+                        properties.cors(),
+                        new SecurityProperties.Cookie(null, true, "Lax", "/api"),
+                        properties.encryption()
+                )
+        );
+
+        assertThat(manager.build(AuthCookieManager.REFRESH_TOKEN, "v", Duration.ofMinutes(1)).getPath())
+                .isEqualTo("/api/sessions");
+        assertThat(manager.build(AuthCookieManager.ACCESS_TOKEN, "v", Duration.ofMinutes(1)).getPath()).isEqualTo("/");
     }
 }

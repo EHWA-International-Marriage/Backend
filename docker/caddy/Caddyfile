@@ -1,4 +1,14 @@
 # HTTPS 인증서는 Caddy가 자동으로 발급하고 갱신한다
+{
+	servers {
+		# 앞단 프록시(Netlify)가 알려주는 실제 사용자 IP를 믿을 범위. 직접 연결이면 기본값 그대로 둔다
+		trusted_proxies static {$TRUSTED_PROXIES:private_ranges}
+		client_ip_headers X-Nf-Client-Connection-Ip X-Forwarded-For
+	}
+}
+
 {$API_DOMAIN} {
-	reverse_proxy app:8080
+	reverse_proxy app:8080 {
+		header_up X-Forwarded-For {client_ip}
+	}
 }
